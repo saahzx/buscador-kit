@@ -1,0 +1,237 @@
+/* =========================================================
+   KIT DO ATENDENTE — DASHBOARD DEDICADO (PAUSAS + NOTAS + PIP)
+   ========================================================= */
+
+.kit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 18px;
+}
+
+.kit-panel {
+  border-radius: var(--radius);
+  border: 1px solid rgba(148, 163, 184, .18);
+  background: rgba(15, 23, 42, .74);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kit-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, .14);
+}
+
+.kit-panel-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kit-panel-title i {
+  color: var(--user-color-readable, #7dd3fc);
+}
+
+.kit-panel-sub {
+  font-size: .78rem;
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.kit-buscador-btn {
+  text-decoration: none;
+  border-color: var(--user-color-border, rgba(125, 211, 252, .35));
+  background: var(--user-color-soft, rgba(125, 211, 252, .12));
+  color: var(--user-color-readable, #bae6fd);
+}
+
+.kit-buscador-btn:hover,
+.kit-buscador-btn:focus-visible {
+  border-color: var(--user-color-border-strong, rgba(125, 211, 252, .60));
+  background: var(--user-color-glow, rgba(125, 211, 252, .22));
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.kit-ext-icon {
+  font-size: .74rem;
+  opacity: .78;
+}
+
+/* Notas acopladas diretamente no painel direito do dashboard */
+.kit-notes-host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 460px;
+}
+
+.kit-notes-host .notes-widget.kit-docked:not(.in-pip) {
+  position: static !important;
+  inset: auto !important;
+  display: flex !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex: 1;
+  max-height: none !important;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, .16);
+  background: rgba(2, 6, 23, .44);
+  box-shadow: none;
+  animation: none;
+}
+
+.kit-notes-host .notes-widget.kit-docked:not(.in-pip) .notes-head {
+  cursor: default;
+}
+
+.kit-notes-host .notes-widget.kit-docked:not(.in-pip) .notes-drag-dots,
+.kit-notes-host .notes-widget.kit-docked:not(.in-pip) #notesMinBtn,
+.kit-notes-host .notes-widget.kit-docked:not(.in-pip) #notesCloseBtn,
+.kit-notes-host .notes-widget.kit-docked:not(.in-pip) .notes-quick-copy {
+  display: none !important;
+}
+
+.kit-notes-host .notes-widget.kit-docked:not(.in-pip) .notes-pip-btn {
+  width: auto;
+  padding: 0 11px;
+  gap: 6px;
+  font-size: .75rem;
+  font-weight: 700;
+  background: var(--user-color-soft, rgba(125, 211, 252, .15));
+  border-color: var(--user-color-border-strong, rgba(125, 211, 252, .45));
+  color: var(--user-color-readable, #bae6fd);
+}
+
+.kit-notes-host .notes-widget.kit-docked:not(.in-pip) .notes-pip-btn:hover {
+  background: var(--user-color, #38bdf8);
+  border-color: var(--user-color, #38bdf8);
+  color: #08101c;
+}
+
+.kit-notes-host .notes-widget.kit-docked:not(.in-pip) #notesPaneDraft .notes-textarea {
+  flex: 1;
+  min-height: 210px;
+}
+
+.kit-pip-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 28px 18px;
+  border-radius: 14px;
+  border: 1px dashed var(--user-color-border, rgba(125, 211, 252, .35));
+  background: rgba(2, 6, 23, .36);
+  color: #cbd5e1;
+}
+
+.kit-pip-placeholder.d-none {
+  display: none !important;
+}
+
+.kit-pip-placeholder i {
+  font-size: 2rem;
+  color: var(--user-color-readable, #7dd3fc);
+}
+
+.kit-pip-placeholder p {
+  margin: 0;
+  max-width: 32ch;
+  font-size: .86rem;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+/* Ajuste dos cartões de pausa no painel inline */
+.kit-panel .pause-cards-grid {
+  grid-template-columns: 1fr;
+}
+
+/* Modo Claro */
+html.light-mode .kit-panel {
+  background: rgba(255, 255, 255, .92);
+  border-color: rgba(15, 23, 42, .10);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, .08);
+}
+
+html.light-mode .kit-panel-head {
+  border-bottom-color: rgba(15, 23, 42, .08);
+}
+
+html.light-mode .kit-panel-title {
+  color: #0f172a;
+}
+
+html.light-mode .kit-panel-title i {
+  color: var(--user-color-light-readable, #0284c7);
+}
+
+html.light-mode .kit-panel-sub {
+  color: #475569;
+}
+
+html.light-mode .kit-buscador-btn {
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, .32);
+  color: #0369a1;
+}
+
+html.light-mode .kit-buscador-btn:hover,
+html.light-mode .kit-buscador-btn:focus-visible {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+html.light-mode .kit-notes-host .notes-widget.kit-docked:not(.in-pip) {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, .12);
+}
+
+html.light-mode .kit-notes-host .notes-widget.kit-docked:not(.in-pip) .notes-pip-btn {
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, .38);
+  color: #0369a1;
+}
+
+html.light-mode .kit-notes-host .notes-widget.kit-docked:not(.in-pip) .notes-pip-btn:hover {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+html.light-mode .kit-pip-placeholder {
+  background: #f8fafc;
+  border-color: rgba(2, 132, 199, .32);
+  color: #0f172a;
+}
+
+html.light-mode .kit-pip-placeholder p {
+  color: #475569;
+}
+
+/* Responsivo */
+@media (max-width: 960px) {
+  .kit-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kit do Atendente: relógio e alarmes de pausas, bloco de notas para 3 clientes simultâneos, janela externa Picture-in-Picture e modo tela ativa.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" id="metaThemeColor" content="#0f172a">
+  <title>Kit do Atendente • Pausas, Notas &amp; Tela Ativa</title>
+
+  <script>
+    try {
+      if (localStorage.getItem('buscador-theme-mode-v1') === 'light') {
+        document.documentElement.classList.add('light-mode');
+        const meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', '#f8fafc');
+      }
+    } catch {}
+  </script>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B0%3C/text%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/pausas.css">
+  <link rel="stylesheet" href="css/notas.css">
+  <link rel="stylesheet" href="css/kit.css">
+  <link rel="stylesheet" href="css/tema-claro.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>Kit do Atendente</h1>
+        <p>Pausas com alarme, bloco de notas para 3 clientes e tela ativa</p>
+      </div>
+
+      <aside class="creator-card" aria-label="Créditos do sistema">
+        <div class="title">Criado por</div>
+        <div class="name samuel">SAMUEL DA SILVA</div>
+        <div class="name victor">VICTOR CESAR</div>
+        <div class="support">Ferramentas de atendimento</div>
+      </aside>
+    </header>
+
+    <section class="toolbar" aria-label="Ações rápidas e utilitários">
+      <div class="toolbar-actions toolbar-primary">
+        <a
+          href="https://buscadoragencias.netlify.app/"
+          target="_blank"
+          rel="noopener"
+          class="tool-btn kit-buscador-btn"
+          title="Abrir o Buscador de Agências CPFL/RGE em nova aba"
+        >
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <span>Buscador de Agências</span>
+          <i class="bi bi-box-arrow-up-right kit-ext-icon" aria-hidden="true"></i>
+        </a>
+        <button type="button" id="clockPauseButton" class="tool-btn tool-btn-accent clock-pause-btn" title="Ir para o painel de pausas">
+          <i class="bi bi-alarm-fill" aria-hidden="true"></i>
+          <span id="toolbarClockTime" class="clock-live-time">--:--:--</span>
+          <span id="toolbarNextPause" class="clock-next-hint">Pausas</span>
+        </button>
+        <button type="button" id="pwaInstallButton" class="tool-btn pwa-install-btn d-none" title="Instalar o Kit do Atendente como aplicativo no PC ou celular">
+          <i class="bi bi-download" aria-hidden="true"></i>
+          <span>Instalar App</span>
+        </button>
+      </div>
+
+      <div class="toolbar-utils">
+        <button type="button" id="wakeLockButton" class="tool-icon-btn wake-lock-btn" title="Manter tela ativa com relógio flutuante (clique para ligar)" aria-label="Manter tela ativa" aria-pressed="false">
+          <span class="wake-emoji" aria-hidden="true">🖥️</span>
+          <span class="wake-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="tool-icon-btn" data-bs-toggle="modal" data-bs-target="#kitHelpModal" title="Como usar o Kit do Atendente" aria-label="Como usar">
+          <i class="bi bi-question-circle" aria-hidden="true"></i>
+        </button>
+        <div class="appearance-wrap" id="appearanceWrap">
+          <button type="button" id="colorPickerButton" class="tool-icon-btn color-picker-button" title="Aparência e cor do site" aria-label="Aparência e cor do site" aria-expanded="false" aria-controls="appearancePopover">
+            <i class="bi bi-palette-fill" aria-hidden="true"></i>
+            <span id="colorPreview" class="color-preview-dot" aria-hidden="true"></span>
+          </button>
+          <input type="color" id="siteColorPicker" class="color-picker-field" value="#7dd3fc" aria-label="Escolher cor do site">
+
+          <div id="appearancePopover" class="appearance-popover" role="dialog" aria-label="Aparência e cor do site" aria-hidden="true">
+            <div class="appearance-head">
+              <span><i class="bi bi-palette2 me-1" aria-hidden="true"></i> Aparência</span>
+              <button type="button" id="appearanceCloseBtn" class="appearance-close" aria-label="Fechar aparência">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="appearance-label">Tema da tela</div>
+            <div class="appearance-mode-toggle" role="group" aria-label="Alternar entre modo escuro e claro">
+              <button type="button" id="themeDarkBtn" class="mode-pill-btn active" aria-pressed="true">
+                <i class="bi bi-moon-stars-fill" aria-hidden="true"></i> Escuro
+              </button>
+              <button type="button" id="themeLightBtn" class="mode-pill-btn" aria-pressed="false">
+                <i class="bi bi-sun-fill" aria-hidden="true"></i> Claro
+              </button>
+            </div>
+
+            <div class="appearance-label">Cor de destaque</div>
+            <div id="appearanceSwatches" class="appearance-swatches"></div>
+
+            <div class="appearance-actions">
+              <button type="button" id="appearanceCustomColorBtn" class="appearance-action-btn">
+                <i class="bi bi-eyedropper" aria-hidden="true"></i> Outra cor...
+              </button>
+              <button type="button" id="resetColorButton" class="appearance-action-btn color-reset-button d-none">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Padrão
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kit-grid" aria-label="Painel do Kit do Atendente">
+      <!-- Coluna 1: Relógio e 3 Pausas -->
+      <article id="kitPausasPanel" class="kit-panel" aria-label="Relógio e alarmes de pausas">
+        <div class="kit-panel-head">
+          <h2 class="kit-panel-title">
+            <i class="bi bi-alarm-fill" aria-hidden="true"></i>
+            Relógio &amp; Alarmes de Pausas
+          </h2>
+        </div>
+
+        <div class="pause-modal-clock">
+          <div>
+            <div id="pauseModalClock" class="pause-big-clock">--:--:--</div>
+            <div id="pauseModalDate" class="pause-clock-date">Carregando relógio...</div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="pauseTestSoundBtn" class="btn btn-outline-info btn-sm">
+              <i class="bi bi-volume-up me-1" aria-hidden="true"></i> Testar som
+            </button>
+            <button type="button" id="pauseEnableNotifBtn" class="btn btn-outline-warning btn-sm">
+              <i class="bi bi-bell me-1" aria-hidden="true"></i> Avisos no Windows
+            </button>
+          </div>
+        </div>
+
+        <div id="pauseActiveTimerBar" class="pause-active-timer">
+          <span id="pauseActiveTimerText">⏱️ Cronômetro ativo</span>
+          <button type="button" id="pauseCancelTimerBtn" class="btn btn-outline-light btn-sm">Cancelar</button>
+        </div>
+
+        <p class="kit-panel-sub">
+          Defina o horário de <strong>Colocar pausa</strong> que o retorno é calculado automaticamente (+10 min ou +1 hora). Se sair fora do horário, clique em <strong>Iniciar agora</strong>.
+        </p>
+
+        <div id="pauseCardsContainer" class="pause-cards-grid"></div>
+
+        <div class="pause-options-row">
+          <div class="d-flex flex-wrap gap-3">
+            <label class="form-check mb-0" style="cursor:pointer;">
+              <input type="checkbox" id="pauseSoundEnabled" class="form-check-input" checked>
+              <span class="form-check-label">Tocar som do alarme</span>
+            </label>
+            <label class="form-check mb-0" style="cursor:pointer;">
+              <input type="checkbox" id="pauseRepeatSound" class="form-check-input" checked>
+              <span class="form-check-label">Repetir até clicar em OK</span>
+            </label>
+            <label class="form-check mb-0" style="cursor:pointer;">
+              <input type="checkbox" id="pausePreAlertEnabled" class="form-check-input" checked>
+              <span class="form-check-label">Avisar 1 min antes</span>
+            </label>
+          </div>
+          <div class="pause-options-bottom">
+            <label class="pause-volume-row" for="pauseVolumeRange">
+              <i class="bi bi-volume-up" aria-hidden="true"></i>
+              <span>Volume</span>
+              <input type="range" id="pauseVolumeRange" class="form-range pause-volume-range" min="10" max="100" step="5" value="85" aria-label="Volume do alarme">
+              <span id="pauseVolumeValue" class="pause-volume-value">85%</span>
+            </label>
+            <div id="pauseNotifStatus" class="small text-secondary"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Coluna 2: Bloco de Notas Interativo (3 clientes + Salvos + PiP) -->
+      <article class="kit-panel" aria-label="Bloco de notas do atendente">
+        <div class="kit-panel-head">
+          <h2 class="kit-panel-title">
+            <i class="bi bi-journal-text" aria-hidden="true"></i>
+            Bloco de Notas (3 Clientes)
+          </h2>
+          <span id="notesCountBadge" class="notes-count-badge d-none">0</span>
+        </div>
+
+        <div class="kit-notes-host">
+          <div id="notesDockedPlaceholder" class="kit-pip-placeholder d-none">
+            <i class="bi bi-pip" aria-hidden="true"></i>
+            <strong>Notas abertas na janela flutuante</strong>
+            <p>O bloco de notas está destacado por cima de outros programas do Windows. Tudo continua salvando automaticamente.</p>
+            <button type="button" id="notesBringBackBtn" class="notes-btn notes-btn-primary">
+              <i class="bi bi-box-arrow-in-down-left" aria-hidden="true"></i> Trazer de volta para cá
+            </button>
+          </div>
+
+          <aside id="notesWidget" class="notes-widget kit-docked show" data-mode="docked" role="region" aria-label="Bloco de notas" aria-hidden="false">
+            <div id="notesPipClockBar" class="notes-pip-clock-bar d-none" aria-live="off">
+              <div class="notes-pip-clock-line"></div>
+              <div class="notes-pip-clock-content">
+                <div class="notes-pip-clock-left">
+                  <span class="notes-pip-wake-dot" aria-hidden="true"></span>
+                  <span id="notesPipClockTime" class="notes-pip-clock-time">--:--:--</span>
+                  <span id="notesPipClockDate" class="notes-pip-clock-date">--/--</span>
+                </div>
+                <span id="notesPipClockHint" class="notes-pip-clock-pill">Tela ativa</span>
+              </div>
+            </div>
+
+            <div id="notesHead" class="notes-head">
+              <div class="notes-head-title">
+                <i class="bi bi-grip-vertical notes-drag-dots" aria-hidden="true"></i>
+                <i class="bi bi-journal-text" aria-hidden="true"></i>
+                <span id="notesHeadLabel" class="notes-head-label">Notas rápidas</span>
+              </div>
+              <div class="notes-head-actions">
+                <button type="button" id="notesQuickCopyBtn" class="notes-icon-btn notes-quick-copy" title="Copiar nota ativa" aria-label="Copiar nota ativa">
+                  <i class="bi bi-clipboard" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="notesPipBtn" class="notes-icon-btn notes-pip-btn" title="Destacar janela externa (sempre no topo sobre outros apps)" aria-label="Destacar janela externa">
+                  <i class="bi bi-pip" aria-hidden="true"></i>
+                  <span class="notes-pip-label">Destacar janela</span>
+                </button>
+                <button type="button" id="notesMinBtn" class="notes-icon-btn" title="Minimizar" aria-label="Minimizar">
+                  <i class="bi bi-dash-lg" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="notesCloseBtn" class="notes-icon-btn" title="Fechar" aria-label="Fechar">
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="notes-tabs" role="tablist" aria-label="Seções do bloco de notas">
+              <button type="button" id="notesTabDraft" class="notes-tab-btn active" role="tab" aria-selected="true" aria-controls="notesPaneDraft">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i> Rascunho
+              </button>
+              <button type="button" id="notesTabSaved" class="notes-tab-btn" role="tab" aria-selected="false" aria-controls="notesPaneSaved">
+                <i class="bi bi-bookmarks-fill" aria-hidden="true"></i> Salvos
+                <span id="notesTabSavedCount" class="notes-tab-count">0</span>
+              </button>
+              <button type="button" id="notesWakeBtn" class="notes-tab-wake-btn" title="Ligar/desligar Relógio + Tela ativa nesta janela" aria-label="Relógio e Tela ativa" aria-pressed="false">
+                <i class="bi bi-display" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="notes-body">
+              <section id="notesPaneDraft" class="notes-pane" role="tabpanel" aria-labelledby="notesTabDraft" data-active-client="0">
+                <div class="notes-client-tabs" role="tablist" aria-label="Atendimentos simultâneos">
+                  <button type="button" class="notes-client-tab active" data-client="0" role="tab" aria-selected="true" title="Atendimento 1 (Alt+1)">
+                    <span class="client-dot client-dot-0" aria-hidden="true"></span>
+                    <span class="client-tab-name">Cliente 1</span>
+                  </button>
+                  <button type="button" class="notes-client-tab" data-client="1" role="tab" aria-selected="false" title="Atendimento 2 (Alt+2)">
+                    <span class="client-dot client-dot-1" aria-hidden="true"></span>
+                    <span class="client-tab-name">Cliente 2</span>
+                  </button>
+                  <button type="button" class="notes-client-tab" data-client="2" role="tab" aria-selected="false" title="Atendimento 3 (Alt+3)">
+                    <span class="client-dot client-dot-2" aria-hidden="true"></span>
+                    <span class="client-tab-name">Cliente 3</span>
+                  </button>
+                </div>
+
+                <div class="notes-client-id-row">
+                  <input
+                    type="text"
+                    id="notesClientLabel"
+                    class="notes-input notes-client-id-input"
+                    maxlength="60"
+                    placeholder="Nome, UC ou Protocolo (opcional)..."
+                    aria-label="Identificação rápida do cliente"
+                  >
+                  <button type="button" id="notesClientLabelCopyBtn" class="notes-icon-btn notes-client-id-copy" title="Copiar identificação" aria-label="Copiar identificação">
+                    <i class="bi bi-clipboard" aria-hidden="true"></i>
+                  </button>
+                </div>
+
+                <textarea
+                  id="notesDraftTextarea"
+                  class="notes-textarea"
+                  placeholder="Anote protocolo, UC, resumo do atendimento do Cliente 1... Tudo salva automaticamente."
+                  aria-label="Anotações do cliente atual"
+                ></textarea>
+
+                <div class="notes-draft-meta">
+                  <span id="notesDraftChars">0 caracteres</span>
+                  <span class="notes-client-hint">Alt+1/2/3 troca cliente</span>
+                </div>
+
+                <div class="notes-draft-actions">
+                  <button type="button" id="notesDraftCopyBtn" class="notes-btn notes-btn-primary">
+                    <i class="bi bi-clipboard" aria-hidden="true"></i> Copiar
+                  </button>
+                  <button type="button" id="notesDraftPromoteBtn" class="notes-btn">
+                    <i class="bi bi-bookmark-plus" aria-hidden="true"></i> Salvar nos Textos
+                  </button>
+                  <button type="button" id="notesDraftClearBtn" class="notes-btn notes-btn-danger">
+                    <i class="bi bi-eraser" aria-hidden="true"></i> Limpar
+                  </button>
+                </div>
+              </section>
+
+              <section id="notesPaneSaved" class="notes-pane d-none" role="tabpanel" aria-labelledby="notesTabSaved">
+                <div class="notes-saved-toolbar">
+                  <div class="notes-search-wrap">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" id="notesSavedSearch" class="notes-input notes-search-input" placeholder="Buscar por título..." aria-label="Buscar pelo título da nota">
+                  </div>
+                  <button type="button" id="notesNewBtn" class="notes-btn notes-btn-primary" style="flex-shrink:0;">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo
+                  </button>
+                </div>
+
+                <div id="notesEditorCard" class="notes-editor-card d-none">
+                  <input type="text" id="notesEditorTitle" class="notes-input" maxlength="80" placeholder="Título (ex.: Saudação, Protocolo, Endereço...)" aria-label="Título do texto">
+                  <textarea id="notesEditorBody" class="notes-textarea" placeholder="Digite ou cole o texto que deseja guardar..." aria-label="Conteúdo do texto"></textarea>
+                  <div class="notes-editor-actions">
+                    <button type="button" id="notesEditorCancelBtn" class="notes-btn">Cancelar</button>
+                    <button type="button" id="notesEditorSaveBtn" class="notes-btn notes-btn-primary">
+                      <i class="bi bi-check2" aria-hidden="true"></i> Salvar texto
+                    </button>
+                  </div>
+                </div>
+
+                <div id="notesSavedList" class="notes-list"></div>
+              </section>
+            </div>
+
+            <div class="notes-foot">
+              <span class="notes-save-status">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                <span id="notesSaveStatusText">Salvo neste navegador</span>
+              </span>
+              <div class="notes-foot-actions">
+                <button type="button" id="notesExportBtn" class="notes-foot-link" title="Baixar backup das suas notas (.txt)">
+                  <i class="bi bi-download" aria-hidden="true"></i> Backup (.txt)
+                </button>
+                <button type="button" id="notesImportBtn" class="notes-foot-link" title="Importar backup de notas (.txt)">
+                  <i class="bi bi-upload" aria-hidden="true"></i> Importar
+                </button>
+                <input type="file" id="notesImportInput" accept=".txt,text/plain,.json" hidden>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </article>
+    </section>
+
+    <footer class="app-footer">
+      <span>Kit do Atendente • Dados salvos localmente no navegador.</span>
+      <span><a class="link-info text-decoration-none" href="https://buscadoragencias.netlify.app/" target="_blank" rel="noopener">Abrir Buscador de Agências ↗</a></span>
+    </footer>
+  </main>
+
+  <!-- Botão auxiliar oculto para compatibilidade com notas.js no modo acoplado -->
+  <button type="button" id="notesToggleButton" class="d-none" aria-hidden="true" tabindex="-1"></button>
+
+  <!-- Alarme de Pausa Tocando -->
+  <div id="alarmRingBackdrop" class="alarm-ring-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="alarmRingTitle" aria-hidden="true">
+    <div id="alarmRingCard" class="alarm-ring-card">
+      <div id="alarmRingIcon" class="alarm-ring-icon" aria-hidden="true">☕</div>
+      <h2 id="alarmRingTitle" class="alarm-ring-title">Hora da Pausa!</h2>
+      <p id="alarmRingDesc" class="alarm-ring-desc"></p>
+      <div class="alarm-ring-actions">
+        <button type="button" id="alarmDismissBtn" class="btn btn-success px-4 fw-bold">
+          <i class="bi bi-check2-circle me-1" aria-hidden="true"></i> Ok, já fiz (Parar alarme)
+        </button>
+        <button type="button" id="alarmSnoozeBtn" class="btn btn-outline-light">
+          <i class="bi bi-clock-history me-1" aria-hidden="true"></i> Adiar 1 min
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Como Usar -->
+  <div class="modal fade" id="kitHelpModal" tabindex="-1" aria-labelledby="kitHelpTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="kitHelpTitle">
+            <i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Como usar o Kit do Atendente
+          </h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <ol class="mb-3 tutorial-steps-list">
+            <li><strong>Relógio &amp; 3 Pausas:</strong> marque e ajuste os horários da Pausa 1, Almoço e Pausa 2 (ou clique em <strong>Iniciar agora</strong> quando sair fora do horário). O alarme toca automaticamente na hora de colocar e tirar a pausa.</li>
+            <li><strong>Tela Ativa &amp; Relógio Flutuante (🖥️):</strong> clique no ícone do monitor para abrir um mini relógio flutuante sem bordas por cima de outros programas e impedir a tela do PC de apagar.</li>
+            <li><strong>Bloco de Notas para 3 Clientes:</strong> alterne entre <code>Cliente 1</code>, <code>Cliente 2</code> e <code>Cliente 3</code> (atalho <code>Alt+1/2/3</code>) para não misturar atendimentos. Na aba <code>Salvos</code>, guarde textos prontos, busque pelo título e use <code>Backup (.txt)</code> para guardar uma cópia no PC.</li>
+            <li><strong>Destacar janela (Picture-in-Picture):</strong> clique em <strong>Destacar janela</strong> no topo das Notas para usá-las flutuando sobre WhatsApp, Excel ou seu sistema de atendimento. Dentro da janela externa, clique no ícone <code>🖥️</code> ao lado das abas para acoplar o <strong>Relógio + Tela Ativa</strong> no topo!</li>
+          </ol>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-success" data-bs-dismiss="modal">
+            <i class="bi bi-check2 me-1" aria-hidden="true"></i> Entendi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de confirmação -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="appToast" class="toast text-bg-dark border-secondary" role="status" aria-live="polite" aria-atomic="true">
+      <div class="d-flex">
+        <div id="toastMessage" class="toast-body">Informação copiada.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/kit.js"></script>
+  <script src="js/pausas.js"></script>
+  <script src="js/notas.js"></script>
+  <script src="js/tela-ativa.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

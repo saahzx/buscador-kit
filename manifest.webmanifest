@@ -1,0 +1,25 @@
+{
+  "name": "Kit do Atendente — Pausas, Notas e Tela Ativa",
+  "short_name": "Kit Atendente",
+  "description": "Relógio com alarmes das 3 pausas, bloco de notas para 3 clientes simultâneos com Picture-in-Picture e modo tela ativa.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
