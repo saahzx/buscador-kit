@@ -20,6 +20,15 @@
     pipClockTime: document.getElementById('notesPipClockTime'),
     pipClockDate: document.getElementById('notesPipClockDate'),
     pipClockHint: document.getElementById('notesPipClockHint'),
+    pipClockExpandBtn: document.getElementById('notesPipClockExpandBtn'),
+    pipCollapseBtn: document.getElementById('notesPipCollapseBtn'),
+    pipMiniBar: document.getElementById('notesPipMiniBar'),
+    pipMiniExpandArea: document.getElementById('notesPipMiniExpandArea'),
+    pipMiniDot: document.getElementById('notesPipMiniDot'),
+    pipMiniLabel: document.getElementById('notesPipMiniLabel'),
+    pipMiniCopyBtn: document.getElementById('notesPipMiniCopyBtn'),
+    pipMiniWakeBtn: document.getElementById('notesPipMiniWakeBtn'),
+    pipMiniExpandBtn: document.getElementById('notesPipMiniExpandBtn'),
 
     tabDraftBtn: document.getElementById('notesTabDraft'),
     tabSavedBtn: document.getElementById('notesTabSaved'),
@@ -57,6 +66,11 @@
 
   const isDockedMode = els.widget.dataset.mode === 'docked';
 
+  const PIP_DEFAULT_WIDTH = 376;
+  const PIP_DEFAULT_HEIGHT_WITH_CLOCK = 548;
+  const PIP_DEFAULT_HEIGHT_NO_CLOCK = 500;
+  const PIP_COLLAPSED_INNER_HEIGHT = 52;
+
   let state = loadState();
   let ui = loadUIState();
   let editingId = null;
@@ -65,6 +79,10 @@
   let saveFeedbackTimer = null;
   let pipWindow = null;
   let pipThemeObserver = null;
+  let pipCollapsed = false;
+  let pipClockVisible = false;
+  let pipSavedInnerSize = null;
+  let pipResizeGuardUntil = 0;
   const widgetHomeParent = els.widget.parentElement;
   const widgetHomeAnchor = document.createComment('notes-widget-home');
   widgetHomeParent?.insertBefore(widgetHomeAnchor, els.widget);
@@ -337,6 +355,72 @@
         els.headLabel.textContent = 'Notas rápidas';
       }
     }
+    updatePipMiniBarPreview();
+  }
+
+  function updatePipMiniBarPreview() {
+    const idx = Math.max(0, Math.min(CLIENT_COUNT - 1, ui.activeClient || 0));
+    const active = getActiveDraft();
+    if (els.pipMiniDot) {
+      els.pipMiniDot.className = `client-dot client-dot-${idx}`;
+    }
+    if (els.pipMiniLabel) {
+      const label = active.label.trim();
+      const firstLine = label || active.text.trim().split(/\r?\n/)[0] || '';
+      if (firstLine) {
+        els.pipMiniLabel.textContent = `C${idx + 1} • ${firstLine}`;
+      } else {
+        els.pipMiniLabel.textContent = `Notas • Cliente ${idx + 1}`;
+      }
+    }
+  }
+
+  function syncPipCollapsedUI() {
+    const inPip = Boolean(pipWindow && !pipWindow.closed);
+    const collapsed = inPip && pipCollapsed;
+    els.widget.classList.toggle('pip-collapsed', collapsed);
+    if (els.pipMiniBar) {
+      els.pipMiniBar.classList.toggle('d-none', !(collapsed && !pipClockVisible));
+    }
+    updatePipMiniBarPreview();
+  }
+
+  function setPipCollapsed(collapsed, triggerResize = true) {
+    if (!pipWindow || pipWindow.closed) return;
+    const next = Boolean(collapsed);
+
+    const curInnerW = pipWindow.innerWidth || PIP_DEFAULT_WIDTH;
+    const curInnerH = pipWindow.innerHeight || (pipClockVisible ? PIP_DEFAULT_HEIGHT_WITH_CLOCK : PIP_DEFAULT_HEIGHT_NO_CLOCK);
+    const frameW = Math.max(0, (pipWindow.outerWidth || curInnerW) - curInnerW);
+    const frameH = Math.max(0, (pipWindow.outerHeight || curInnerH) - curInnerH);
+
+    if (next && !pipCollapsed && curInnerH >= 150) {
+      pipSavedInnerSize = {
+        width: Math.max(280, curInnerW),
+        height: Math.max(360, curInnerH)
+      };
+    }
+
+    pipCollapsed = next;
+    syncPipCollapsedUI();
+
+    if (!triggerResize) return;
+
+    try {
+      pipResizeGuardUntil = Date.now() + 450;
+      if (next) {
+        const targetOuterW = Math.round(curInnerW + frameW);
+        const targetOuterH = Math.round(PIP_COLLAPSED_INNER_HEIGHT + frameH);
+        pipWindow.resizeTo(targetOuterW, targetOuterH);
+      } else {
+        const fallbackH = pipClockVisible ? PIP_DEFAULT_HEIGHT_WITH_CLOCK : PIP_DEFAULT_HEIGHT_NO_CLOCK;
+        const targetInnerW = pipSavedInnerSize?.width || curInnerW || PIP_DEFAULT_WIDTH;
+        const targetInnerH = Math.max(380, pipSavedInnerSize?.height || fallbackH);
+        const targetOuterW = Math.round(targetInnerW + frameW);
+        const targetOuterH = Math.round(targetInnerH + frameH);
+        pipWindow.resizeTo(targetOuterW, targetOuterH);
+      }
+    } catch {}
   }
 
   function setTab(tab) {
@@ -377,8 +461,9 @@
   }
 
   function setClockBarState(visible, snapshot = null) {
+    pipClockVisible = Boolean(visible);
     if (els.pipClockBar) {
-      els.pipClockBar.classList.toggle('d-none', !visible);
+      els.pipClockBar.classList.toggle('d-none', !pipClockVisible);
       if (snapshot) {
         if (els.pipClockTime) els.pipClockTime.textContent = snapshot.timeStr || '--:--:--';
         if (els.pipClockDate) els.pipClockDate.textContent = snapshot.dateStr || '--/--';
@@ -387,12 +472,13 @@
       }
     }
     if (els.wakeBtn) {
-      els.wakeBtn.classList.toggle('is-active', Boolean(visible));
-      els.wakeBtn.setAttribute('aria-pressed', String(Boolean(visible)));
-      els.wakeBtn.title = visible
+      els.wakeBtn.classList.toggle('is-active', pipClockVisible);
+      els.wakeBtn.setAttribute('aria-pressed', String(pipClockVisible));
+      els.wakeBtn.title = pipClockVisible
         ? 'Relógio + Tela ativa LIGADO (clique para desligar)'
         : 'Ligar Relógio + Tela ativa nesta janela';
     }
+    syncPipCollapsedUI();
   }
 
   function restoreFromPiP(keepOpen = true, reopenClockIfActive = false) {
@@ -402,9 +488,12 @@
     }
     const winToClose = pipWindow;
     pipWindow = null;
+    pipCollapsed = false;
+    pipSavedInnerSize = null;
 
     setClockBarState(false);
-    els.widget.classList.remove('in-pip');
+    els.widget.classList.remove('in-pip', 'pip-collapsed');
+    els.pipMiniBar?.classList.add('d-none');
     if (widgetHomeParent && widgetHomeAnchor.parentNode === widgetHomeParent) {
       widgetHomeParent.insertBefore(els.widget, widgetHomeAnchor.nextSibling);
     } else {
@@ -448,10 +537,15 @@
       }
 
       const win = await window.documentPictureInPicture.requestWindow({
-        width: 376,
-        height: hadWakeLock ? 548 : 500
+        width: PIP_DEFAULT_WIDTH,
+        height: hadWakeLock ? PIP_DEFAULT_HEIGHT_WITH_CLOCK : PIP_DEFAULT_HEIGHT_NO_CLOCK
       });
       pipWindow = win;
+      pipCollapsed = false;
+      pipSavedInnerSize = {
+        width: PIP_DEFAULT_WIDTH,
+        height: hadWakeLock ? PIP_DEFAULT_HEIGHT_WITH_CLOCK : PIP_DEFAULT_HEIGHT_NO_CLOCK
+      };
       win.document.title = hadWakeLock ? 'Relógio + Notas • Buscador' : 'Notas Rápidas • Buscador';
 
       // Copia tema atual (claro/escuro + cor personalizada) e folhas de estilo absolutas
@@ -467,13 +561,29 @@
       win.document.body.className = 'notes-pip-body';
       ui.open = true;
       ui.minimized = false;
-      els.widget.classList.remove('minimized', 'dragging');
+      els.widget.classList.remove('minimized', 'dragging', 'pip-collapsed');
+      els.pipMiniBar?.classList.add('d-none');
       els.widget.classList.add('show', 'in-pip');
       els.widget.setAttribute('aria-hidden', 'false');
       win.document.body.append(els.widget);
 
       pipThemeObserver = new MutationObserver(syncThemeToPip);
       pipThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+
+      win.addEventListener('resize', () => {
+        if (pipWindow !== win || Date.now() < pipResizeGuardUntil) return;
+        const h = win.innerHeight || 0;
+        if (pipCollapsed && h >= 150) {
+          setPipCollapsed(false, false);
+        } else if (!pipCollapsed && h > 0 && h <= 86) {
+          setPipCollapsed(true, false);
+        } else if (!pipCollapsed && h >= 220) {
+          pipSavedInnerSize = {
+            width: Math.max(280, win.innerWidth || PIP_DEFAULT_WIDTH),
+            height: h
+          };
+        }
+      });
 
       win.addEventListener('pagehide', () => {
         if (pipWindow === win) {
@@ -742,6 +852,46 @@
   });
 
   els.wakeBtn?.addEventListener('click', () => {
+    window.BuscadorTelaAtiva?.toggle?.();
+  });
+
+  els.pipCollapseBtn?.addEventListener('click', () => {
+    setPipCollapsed(true, true);
+  });
+
+  els.pipClockExpandBtn?.addEventListener('click', () => {
+    setPipCollapsed(false, true);
+  });
+
+  els.pipClockBar?.addEventListener('dblclick', event => {
+    if (event.target.closest('button')) return;
+    setPipCollapsed(!pipCollapsed, true);
+  });
+
+  els.pipMiniExpandArea?.addEventListener('click', () => {
+    setPipCollapsed(false, true);
+  });
+
+  els.pipMiniExpandBtn?.addEventListener('click', () => {
+    setPipCollapsed(false, true);
+  });
+
+  els.pipMiniCopyBtn?.addEventListener('click', async () => {
+    const activeText = getActiveDraftCombinedText();
+    const text = activeText || (state.items.find(i => i.pinned)?.text || state.items[0]?.text || '');
+    const ok = await copyToClipboard(text, 'Nota copiada!');
+    if (ok && els.pipMiniCopyBtn) {
+      els.pipMiniCopyBtn.classList.add('copy-ok');
+      els.pipMiniCopyBtn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i>';
+      setTimeout(() => {
+        if (!els.pipMiniCopyBtn) return;
+        els.pipMiniCopyBtn.classList.remove('copy-ok');
+        els.pipMiniCopyBtn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i>';
+      }, 1400);
+    }
+  });
+
+  els.pipMiniWakeBtn?.addEventListener('click', () => {
     window.BuscadorTelaAtiva?.toggle?.();
   });
 

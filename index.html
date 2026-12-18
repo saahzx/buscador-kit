@@ -213,7 +213,33 @@
                   <span id="notesPipClockTime" class="notes-pip-clock-time">--:--:--</span>
                   <span id="notesPipClockDate" class="notes-pip-clock-date">--/--</span>
                 </div>
-                <span id="notesPipClockHint" class="notes-pip-clock-pill">Tela ativa</span>
+                <div class="notes-pip-clock-right">
+                  <span id="notesPipClockHint" class="notes-pip-clock-pill">Tela ativa</span>
+                  <button type="button" id="notesPipClockExpandBtn" class="notes-pip-expand-btn" title="Expandir bloco de notas" aria-label="Expandir bloco de notas">
+                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="notesPipMiniBar" class="notes-pip-mini-bar d-none" aria-label="Barra minimizada das notas">
+              <div class="notes-pip-mini-line"></div>
+              <div class="notes-pip-mini-content">
+                <button type="button" id="notesPipMiniExpandArea" class="notes-pip-mini-main" title="Clique para expandir o bloco de notas">
+                  <span id="notesPipMiniDot" class="client-dot client-dot-0" aria-hidden="true"></span>
+                  <span id="notesPipMiniLabel" class="notes-pip-mini-label">Notas • Cliente 1</span>
+                </button>
+                <div class="notes-pip-mini-actions">
+                  <button type="button" id="notesPipMiniCopyBtn" class="notes-pip-mini-btn" title="Copiar nota ativa" aria-label="Copiar nota ativa">
+                    <i class="bi bi-clipboard" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" id="notesPipMiniWakeBtn" class="notes-pip-mini-btn" title="Ligar Relógio + Tela ativa" aria-label="Ligar Relógio e Tela ativa">
+                    <i class="bi bi-display" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" id="notesPipMiniExpandBtn" class="notes-pip-expand-btn" title="Expandir bloco de notas" aria-label="Expandir bloco de notas">
+                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -250,6 +276,9 @@
               </button>
               <button type="button" id="notesWakeBtn" class="notes-tab-wake-btn" title="Ligar/desligar Relógio + Tela ativa nesta janela" aria-label="Relógio e Tela ativa" aria-pressed="false">
                 <i class="bi bi-display" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="notesPipCollapseBtn" class="notes-tab-pip-min-btn" title="Minimizar para barrinha no topo" aria-label="Minimizar janela para barrinha">
+                <i class="bi bi-chevron-up" aria-hidden="true"></i>
               </button>
             </div>
 
@@ -416,7 +445,7 @@
             <li><strong>Relógio &amp; 3 Pausas:</strong> marque e ajuste os horários da Pausa 1, Almoço e Pausa 2 (ou clique em <strong>Iniciar agora</strong> quando sair fora do horário). O alarme toca automaticamente na hora de colocar e tirar a pausa.</li>
             <li><strong>Tela Ativa &amp; Relógio Flutuante (🖥️):</strong> clique no ícone do monitor para abrir um mini relógio flutuante sem bordas por cima de outros programas e impedir a tela do PC de apagar.</li>
             <li><strong>Bloco de Notas para 3 Clientes:</strong> alterne entre <code>Cliente 1</code>, <code>Cliente 2</code> e <code>Cliente 3</code> (atalho <code>Alt+1/2/3</code>) para não misturar atendimentos. Na aba <code>Salvos</code>, guarde textos prontos, busque pelo título e use <code>Backup (.txt)</code> para guardar uma cópia no PC.</li>
-            <li><strong>Destacar janela (Picture-in-Picture):</strong> clique em <strong>Destacar janela</strong> no topo das Notas para usá-las flutuando sobre WhatsApp, Excel ou seu sistema de atendimento. Dentro da janela externa, clique no ícone <code>🖥️</code> ao lado das abas para acoplar o <strong>Relógio + Tela Ativa</strong> no topo!</li>
+            <li><strong>Destacar janela (Picture-in-Picture):</strong> clique em <strong>Destacar janela</strong> no topo das Notas para usá-las flutuando sobre WhatsApp, Excel ou seu sistema de atendimento. Dentro da janela externa, clique no ícone <code>🖥️</code> para acoplar o <strong>Relógio + Tela Ativa</strong> no topo e use o botão <code>⌃</code> para recolher a janela em uma <strong>barrinha compacta</strong> (com ou sem relógio) sempre que quiser liberar a tela!</li>
           </ol>
         </div>
         <div class="modal-footer">

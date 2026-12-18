@@ -914,7 +914,7 @@ html.light-mode body.notes-pip-body {
 }
 
 .notes-widget.in-pip .notes-tabs {
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 1fr 1fr auto auto;
 }
 
 .notes-widget.in-pip .notes-textarea {
@@ -933,8 +933,9 @@ html.light-mode body.notes-pip-body {
   color: var(--user-color-readable, #bae6fd);
 }
 
-/* Botão de Relógio + Tela Ativa integrado na barra de abas (visível somente no PiP) */
-.notes-tab-wake-btn {
+/* Botão de Relógio + Tela Ativa e botão Minimizar integrados na barra de abas (visíveis somente no PiP) */
+.notes-tab-wake-btn,
+.notes-tab-pip-min-btn {
   display: none;
   width: 34px;
   border: 1px solid rgba(148, 163, 184, .18);
@@ -949,13 +950,21 @@ html.light-mode body.notes-pip-body {
   transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
 
-.notes-widget.in-pip .notes-tab-wake-btn {
+.notes-widget.in-pip .notes-tab-wake-btn,
+.notes-widget.in-pip .notes-tab-pip-min-btn {
   display: inline-flex;
 }
 
-.notes-tab-wake-btn:hover {
+.notes-tab-wake-btn:hover,
+.notes-tab-pip-min-btn:hover {
   color: #e2e8f0;
   border-color: rgba(148, 163, 184, .38);
+}
+
+.notes-tab-pip-min-btn:hover {
+  background: var(--user-color-soft, rgba(125, 211, 252, .16));
+  border-color: var(--user-color-border-strong, rgba(125, 211, 252, .48));
+  color: var(--user-color-readable, #bae6fd);
 }
 
 .notes-tab-wake-btn.is-active {
@@ -1000,6 +1009,163 @@ html.light-mode body.notes-pip-body {
   align-items: center;
   gap: 7px;
   min-width: 0;
+}
+
+.notes-pip-clock-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.notes-pip-expand-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--user-color-border, rgba(125, 211, 252, .35));
+  background: var(--user-color-soft, rgba(125, 211, 252, .14));
+  color: var(--user-color-readable, #bae6fd);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .82rem;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+
+.notes-pip-expand-btn:hover {
+  background: var(--user-color, #38bdf8);
+  border-color: var(--user-color, #38bdf8);
+  color: #08101c;
+}
+
+#notesPipClockExpandBtn {
+  display: none;
+}
+
+/* Barra compacta do PiP minimizado quando Relógio + Tela Ativa está desligado */
+.notes-pip-mini-bar {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(180deg, #0f172a, #08101e);
+  user-select: none;
+}
+
+.notes-pip-mini-bar.d-none {
+  display: none !important;
+}
+
+.notes-pip-mini-line {
+  height: 3px;
+  background: linear-gradient(90deg, var(--user-color, #38bdf8), rgba(148, 163, 184, .45), var(--user-color, #38bdf8));
+  flex-shrink: 0;
+}
+
+.notes-pip-mini-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+
+.notes-pip-mini-main {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.notes-pip-mini-main:hover .notes-pip-mini-label {
+  color: var(--user-color-readable, #bae6fd);
+}
+
+.notes-pip-mini-main .client-dot {
+  opacity: 1;
+  width: 8px;
+  height: 8px;
+}
+
+.notes-pip-mini-label {
+  font-size: .82rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color .14s ease;
+}
+
+.notes-pip-mini-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.notes-pip-mini-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, .22);
+  background: rgba(255, 255, 255, .06);
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .78rem;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+
+.notes-pip-mini-btn:hover {
+  background: var(--user-color-soft, rgba(125, 211, 252, .16));
+  border-color: var(--user-color-border-strong, rgba(125, 211, 252, .45));
+  color: #fff;
+}
+
+.notes-pip-mini-btn.copy-ok {
+  background: rgba(34, 197, 94, .20);
+  border-color: rgba(74, 222, 128, .50);
+  color: #86efac;
+}
+
+/* Estado minimizado em barrinha dentro da janela PiP */
+.notes-widget.in-pip.pip-collapsed .notes-tabs,
+.notes-widget.in-pip.pip-collapsed .notes-body,
+.notes-widget.in-pip.pip-collapsed .notes-foot {
+  display: none !important;
+}
+
+.notes-widget.in-pip.pip-collapsed .notes-pip-clock-bar:not(.d-none) {
+  flex: 1;
+  height: 100%;
+  border-bottom: none;
+}
+
+.notes-widget.in-pip.pip-collapsed .notes-pip-clock-content {
+  flex: 1;
+  padding: 6px 10px;
+}
+
+.notes-widget.in-pip.pip-collapsed #notesPipClockExpandBtn {
+  display: inline-flex;
 }
 
 .notes-pip-wake-dot {
@@ -1050,15 +1216,65 @@ html.light-mode body.notes-pip-body {
   border-color: rgba(250, 204, 21, .45);
 }
 
-html.light-mode .notes-tab-wake-btn {
+html.light-mode .notes-tab-wake-btn,
+html.light-mode .notes-tab-pip-min-btn {
   background: rgba(255, 255, 255, .75);
   border-color: rgba(15, 23, 42, .12);
   color: #475569;
 }
 
-html.light-mode .notes-tab-wake-btn:hover {
+html.light-mode .notes-tab-wake-btn:hover,
+html.light-mode .notes-tab-pip-min-btn:hover {
   color: #0f172a;
   border-color: rgba(15, 23, 42, .28);
+}
+
+html.light-mode .notes-tab-pip-min-btn:hover {
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, .42);
+  color: #0369a1;
+}
+
+html.light-mode .notes-pip-expand-btn {
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, .38);
+  color: #0369a1;
+}
+
+html.light-mode .notes-pip-expand-btn:hover {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+html.light-mode .notes-pip-mini-bar {
+  background: linear-gradient(180deg, #f8fafc, #eef2f7);
+}
+
+html.light-mode .notes-pip-mini-label {
+  color: #0f172a;
+}
+
+html.light-mode .notes-pip-mini-main:hover .notes-pip-mini-label {
+  color: #0369a1;
+}
+
+html.light-mode .notes-pip-mini-btn {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, .14);
+  color: #334155;
+}
+
+html.light-mode .notes-pip-mini-btn:hover {
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, .38);
+  color: #0369a1;
+}
+
+html.light-mode .notes-pip-mini-btn.copy-ok {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
 }
 
 html.light-mode .notes-tab-wake-btn.is-active {
