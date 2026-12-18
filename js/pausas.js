@@ -314,6 +314,21 @@
     }, 900);
 
     sendDesktopNotification(`⏰ ${title}`, detail);
+
+    const icon = isShiftEnd ? '🏁' : (isEnd ? '✅' : '☕');
+    const shortTitle = isShiftEnd
+      ? 'Fim do Expediente!'
+      : isEnd
+        ? `Tirar ${pauseName}`
+        : `Colocar ${pauseName}`;
+    window.BuscadorNotas?.setAlarmBanner?.({
+      active: true,
+      title,
+      shortTitle,
+      icon,
+      isEnd,
+      isShiftEnd
+    });
   }
 
   function dismissAlarm() {
@@ -323,6 +338,7 @@
       els.ringBackdrop.classList.remove('show');
       els.ringBackdrop.setAttribute('aria-hidden', 'true');
     }
+    window.BuscadorNotas?.setAlarmBanner?.(null);
   }
 
   function snoozeAlarm() {
@@ -400,6 +416,165 @@
     }
   }
 
+  // Campo de horário 24h inteligente: digite "1540" -> "15:40" ou use botões -/+ (5 min; Shift: 1 min)
+  function parseTypedTime(raw) {
+    const clean = String(raw || '').trim();
+    if (/^\d{1,2}:\d{2}$/.test(clean)) {
+      const [h, m] = clean.split(':').map(Number);
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+      return null;
+    }
+    const digits = clean.replace(/\D/g, '');
+    if (digits.length === 4) {
+      const h = Number(digits.slice(0, 2));
+      const m = Number(digits.slice(2, 4));
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+      return null;
+    }
+    if (digits.length === 3) {
+      const h = Number(digits.slice(0, 1));
+      const m = Number(digits.slice(1, 3));
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+      return null;
+    }
+    if (digits.length === 1 || digits.length === 2) {
+      const h = Number(digits);
+      if (h >= 0 && h <= 23) {
+        return `${String(h).padStart(2, '0')}:00`;
+      }
+    }
+    return null;
+  }
+
+  function createSmartTimeField(labelText, initialValue, onCommit) {
+    const field = document.createElement('div');
+    field.className = 'pause-time-field';
+
+    const label = document.createElement('label');
+    label.textContent = labelText;
+
+    const stepper = document.createElement('div');
+    stepper.className = 'pause-time-stepper';
+
+    const minusBtn = document.createElement('button');
+    minusBtn.type = 'button';
+    minusBtn.className = 'pause-time-step-btn';
+    minusBtn.textContent = '−';
+    minusBtn.title = 'Voltar 5 min (Shift: 1 min)';
+    minusBtn.setAttribute('aria-label', `${labelText}: diminuir minutos`);
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.maxLength = 5;
+    input.placeholder = '00:00';
+    input.autocomplete = 'off';
+    input.className = 'pause-time-input';
+    input.value = isValidTime(initialValue) ? initialValue : '00:00';
+    input.title = 'Digite 4 números (ex.: 1540 → 15:40) ou use as setas ↑/↓';
+    input.setAttribute('aria-label', `${labelText} (formato 24h HH:MM)`);
+
+    const plusBtn = document.createElement('button');
+    plusBtn.type = 'button';
+    plusBtn.className = 'pause-time-step-btn';
+    plusBtn.textContent = '+';
+    plusBtn.title = 'Avançar 5 min (Shift: 1 min)';
+    plusBtn.setAttribute('aria-label', `${labelText}: aumentar minutos`);
+
+    let lastValid = input.value;
+
+    const setVal = val => {
+      if (!isValidTime(val)) return;
+      lastValid = val;
+      input.value = val;
+      stepper.classList.remove('is-invalid');
+    };
+
+    const commitValue = (val, forceCallback = true) => {
+      if (!isValidTime(val)) {
+        stepper.classList.add('is-invalid');
+        setTimeout(() => {
+          input.value = lastValid;
+          stepper.classList.remove('is-invalid');
+        }, 450);
+        return false;
+      }
+      const changed = val !== lastValid;
+      lastValid = val;
+      input.value = val;
+      stepper.classList.remove('is-invalid');
+      if (changed || forceCallback) onCommit(val);
+      return true;
+    };
+
+    const stepMinutes = delta => {
+      const base = parseTypedTime(input.value) || lastValid;
+      const next = addMinutesToTime(base, delta);
+      commitValue(next, true);
+    };
+
+    minusBtn.addEventListener('click', e => stepMinutes(e.shiftKey ? -1 : -5));
+    plusBtn.addEventListener('click', e => stepMinutes(e.shiftKey ? 1 : 5));
+
+    input.addEventListener('focus', () => {
+      setTimeout(() => {
+        try { input.select(); } catch {}
+      }, 0);
+    });
+
+    input.addEventListener('input', () => {
+      const digits = input.value.replace(/\D/g, '').slice(0, 4);
+      if (digits.length >= 3) {
+        input.value = `${digits.slice(0, 2)}:${digits.slice(2)}`;
+      } else {
+        input.value = digits;
+      }
+      stepper.classList.remove('is-invalid');
+      if (digits.length === 4) {
+        const parsed = parseTypedTime(digits);
+        if (parsed) {
+          commitValue(parsed, true);
+        } else {
+          stepper.classList.add('is-invalid');
+        }
+      }
+    });
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepMinutes(e.shiftKey ? 1 : 5);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepMinutes(e.shiftKey ? -1 : -5);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const parsed = parseTypedTime(input.value);
+        commitValue(parsed || '', false);
+        input.blur();
+      }
+    });
+
+    input.addEventListener('blur', () => {
+      const parsed = parseTypedTime(input.value);
+      if (parsed) {
+        commitValue(parsed, false);
+      } else {
+        commitValue('', false);
+      }
+    });
+
+    stepper.append(minusBtn, input, plusBtn);
+    field.append(label, stepper);
+    return { field, input, setVal };
+  }
+
   function renderPauseCards() {
     els.cardsContainer.replaceChildren();
     for (const pause of config.pauses) {
@@ -436,46 +611,22 @@
       const grid = document.createElement('div');
       grid.className = 'pause-time-grid';
 
-      // Colocar pausa
-      const startField = document.createElement('div');
-      startField.className = 'pause-time-field';
-      const startLabel = document.createElement('label');
-      startLabel.textContent = 'Colocar pausa';
-      const startInput = document.createElement('input');
-      startInput.type = 'time';
-      startInput.className = 'pause-time-input';
-      startInput.value = pause.start;
-      startField.append(startLabel, startInput);
+      const endControl = createSmartTimeField('Tirar pausa (voltar)', pause.end, val => {
+        pause.end = val;
+        saveConfig();
+        updateClockAndSchedule();
+      });
 
-      // Tirar pausa
-      const endField = document.createElement('div');
-      endField.className = 'pause-time-field';
-      const endLabel = document.createElement('label');
-      endLabel.textContent = 'Tirar pausa (voltar)';
-      const endInput = document.createElement('input');
-      endInput.type = 'time';
-      endInput.className = 'pause-time-input';
-      endInput.value = pause.end;
-      endField.append(endLabel, endInput);
-
-      startInput.addEventListener('change', () => {
-        if (!isValidTime(startInput.value)) return;
-        pause.start = startInput.value;
+      const startControl = createSmartTimeField('Colocar pausa', pause.start, val => {
+        pause.start = val;
         pause.end = addMinutesToTime(pause.start, pause.durationMin);
-        endInput.value = pause.end;
+        endControl.setVal(pause.end);
         if (!pause.enabled) {
           pause.enabled = true;
           toggleInput.checked = true;
           card.classList.add('enabled');
           toggleText.textContent = 'Alarme ativo';
         }
-        saveConfig();
-        updateClockAndSchedule();
-      });
-
-      endInput.addEventListener('change', () => {
-        if (!isValidTime(endInput.value)) return;
-        pause.end = endInput.value;
         saveConfig();
         updateClockAndSchedule();
       });
@@ -488,7 +639,7 @@
       quickBtn.title = `Inicia cronômetro de ${pause.durationMin === 60 ? '1 hora' : `${pause.durationMin} min`} agora e toca ao finalizar`;
       quickBtn.addEventListener('click', () => startQuickPauseTimer(pause));
 
-      grid.append(startField, endField, quickBtn);
+      grid.append(startControl.field, endControl.field, quickBtn);
       card.append(head, grid);
       els.cardsContainer.append(card);
     }
@@ -528,17 +679,8 @@
     const shiftGrid = document.createElement('div');
     shiftGrid.className = 'pause-shift-grid';
 
-    const shiftField = document.createElement('div');
-    shiftField.className = 'pause-time-field';
-    const shiftLabel = document.createElement('label');
-    shiftLabel.textContent = 'Horário de saída';
-    const shiftInput = document.createElement('input');
-    shiftInput.type = 'time';
-    shiftInput.className = 'pause-time-input';
-    shiftInput.value = shift.time;
-    shiftInput.addEventListener('change', () => {
-      if (!isValidTime(shiftInput.value)) return;
-      shift.time = shiftInput.value;
+    const shiftControl = createSmartTimeField('Horário de saída', shift.time, val => {
+      shift.time = val;
       if (!shift.enabled) {
         shift.enabled = true;
         shiftToggle.checked = true;
@@ -548,13 +690,12 @@
       saveConfig();
       updateClockAndSchedule();
     });
-    shiftField.append(shiftLabel, shiftInput);
 
     const shiftHint = document.createElement('div');
     shiftHint.className = 'pause-shift-hint';
     shiftHint.textContent = 'Avisa na hora de encerrar o turno e bater o ponto (aparece também no Tela Ativa).';
 
-    shiftGrid.append(shiftField, shiftHint);
+    shiftGrid.append(shiftControl.field, shiftHint);
     shiftCard.append(shiftHead, shiftGrid);
     els.cardsContainer.append(shiftCard);
   }
@@ -747,6 +888,54 @@
   els.cancelTimerBtn?.addEventListener('click', cancelQuickTimer);
   els.ringDismissBtn?.addEventListener('click', dismissAlarm);
   els.ringSnoozeBtn?.addEventListener('click', snoozeAlarm);
+
+  window.BuscadorPausas = {
+    dismissAlarm,
+    snoozeAlarm,
+    triggerTestAlarm: (mode = 'start') => {
+      if (mode === 'shiftEnd') {
+        triggerAlarm({
+          mode: 'shiftEnd',
+          pauseName: 'Fim do Expediente',
+          timeLabel: 'Teste',
+          detail: 'Simulação do painel do desenvolvedor: hora de bater o ponto!'
+        });
+      } else if (mode === 'end') {
+        triggerAlarm({
+          mode: 'end',
+          pauseName: 'Pausa 1',
+          timeLabel: 'Teste',
+          detail: 'Simulação do painel do desenvolvedor: hora de tirar a pausa e retornar!'
+        });
+      } else {
+        triggerAlarm({
+          mode: 'start',
+          pauseName: 'Pausa 1',
+          timeLabel: 'Teste',
+          detail: 'Simulação do painel do desenvolvedor: hora de colocar a pausa!'
+        });
+      }
+    },
+    getActiveAlarm: () => {
+      if (!currentRingingAlarm) return null;
+      const isShiftEnd = currentRingingAlarm.mode === 'shiftEnd';
+      const isEnd = currentRingingAlarm.mode === 'end' || isShiftEnd;
+      const icon = isShiftEnd ? '🏁' : (isEnd ? '✅' : '☕');
+      const shortTitle = isShiftEnd
+        ? 'Fim do Expediente!'
+        : isEnd
+          ? `Tirar ${currentRingingAlarm.pauseName}`
+          : `Colocar ${currentRingingAlarm.pauseName}`;
+      return {
+        active: true,
+        title: els.ringTitle?.textContent || shortTitle,
+        shortTitle,
+        icon,
+        isEnd,
+        isShiftEnd
+      };
+    }
+  };
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && els.ringBackdrop?.classList.contains('show')) {

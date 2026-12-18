@@ -172,11 +172,11 @@
   display: grid;
 }
 
-/* Abas (Rascunho / Textos salvos) */
+/* Abas (Rascunho / Salvos / Números) */
 .notes-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
   padding: 8px 10px 6px;
   background: rgba(2, 6, 23, .30);
   border-bottom: 1px solid rgba(148, 163, 184, .10);
@@ -187,14 +187,16 @@
   border-radius: 10px;
   background: rgba(15, 23, 42, .45);
   color: #94a3b8;
-  font-size: .78rem;
+  font-size: .74rem;
   font-weight: 700;
-  padding: 6px 10px;
+  padding: 6px 7px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
 
@@ -501,6 +503,234 @@
   display: flex;
   justify-content: flex-end;
   gap: 6px;
+}
+
+/* Barra de variáveis dinâmicas ({saudacao}, {cliente}, {data}, {hora}) */
+.notes-var-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.notes-var-hint {
+  font-size: .68rem;
+  font-weight: 700;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 2px;
+}
+
+.notes-var-hint i {
+  color: #facc15;
+}
+
+.notes-var-chip {
+  border: 1px solid var(--user-color-border, rgba(125, 211, 252, .30));
+  background: var(--user-color-soft, rgba(125, 211, 252, .12));
+  color: var(--user-color-readable, #bae6fd);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-family: Consolas, "Cascadia Code", monospace;
+  font-size: .68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+
+.notes-var-chip:hover {
+  background: var(--user-color, #38bdf8);
+  border-color: var(--user-color, #38bdf8);
+  color: #08101c;
+}
+
+.note-auto-badge {
+  font-size: .62rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, .14);
+  border: 1px solid rgba(250, 204, 21, .38);
+  color: #fde047;
+  flex-shrink: 0;
+  letter-spacing: .02em;
+}
+
+/* Aba Números (Limpador / Formatador de CPF, CNPJ, UC, CEP e Telefone) */
+.num-tool-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.num-tool-input {
+  flex: 1;
+  min-width: 0;
+  font-family: Consolas, "Cascadia Code", monospace;
+  font-size: .82rem;
+}
+
+.num-tool-paste-btn {
+  flex-shrink: 0;
+  padding: 6px 9px;
+}
+
+.num-tool-clear-btn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.num-tool-clear-btn.d-none,
+.num-tool-results.d-none,
+.num-tool-empty.d-none,
+.num-result-card.d-none,
+.num-recent-wrap.d-none {
+  display: none !important;
+}
+
+.num-tool-autocopy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .73rem;
+  color: #cbd5e1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.num-tool-autocopy input {
+  accent-color: var(--user-color, #38bdf8);
+  cursor: pointer;
+}
+
+.num-tool-results {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.num-tool-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.num-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .69rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--user-color-soft, rgba(125, 211, 252, .16));
+  border: 1px solid var(--user-color-border, rgba(125, 211, 252, .35));
+  color: var(--user-color-readable, #bae6fd);
+}
+
+.num-badge.valid {
+  background: rgba(34, 197, 94, .18);
+  border-color: rgba(74, 222, 128, .48);
+  color: #86efac;
+}
+
+.num-badge.invalid {
+  background: rgba(245, 158, 11, .18);
+  border-color: rgba(251, 191, 36, .48);
+  color: #fde68a;
+}
+
+.num-result-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, .18);
+  background: rgba(15, 23, 42, .62);
+}
+
+.num-result-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.num-result-label {
+  font-size: .67rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.num-result-val {
+  font-family: Consolas, "Cascadia Code", monospace;
+  font-size: .92rem;
+  font-weight: 800;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.num-copy-btn {
+  flex-shrink: 0;
+}
+
+.num-recent-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.num-recent-title {
+  font-size: .68rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.num-recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.num-recent-chip {
+  border: 1px solid rgba(148, 163, 184, .20);
+  background: rgba(15, 23, 42, .52);
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 3px 7px;
+  font-family: Consolas, "Cascadia Code", monospace;
+  font-size: .70rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+
+.num-recent-chip:hover {
+  background: var(--user-color-soft, rgba(125, 211, 252, .16));
+  border-color: var(--user-color-border-strong, rgba(125, 211, 252, .45));
+  color: #fff;
+}
+
+.num-recent-kind {
+  font-family: inherit;
+  font-size: .62rem;
+  opacity: .72;
 }
 
 .notes-list {
@@ -881,6 +1111,73 @@ html.light-mode .notes-foot-link:hover {
   color: #0284c7;
 }
 
+html.light-mode .notes-var-hint,
+html.light-mode .num-result-label,
+html.light-mode .num-recent-title {
+  color: #475569;
+}
+
+html.light-mode .notes-var-chip {
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, .32);
+  color: #0369a1;
+}
+
+html.light-mode .notes-var-chip:hover {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+html.light-mode .note-auto-badge {
+  background: #fef9c3;
+  border-color: #eab308;
+  color: #854d0e;
+}
+
+html.light-mode .num-tool-autocopy {
+  color: #334155;
+}
+
+html.light-mode .num-badge {
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, .30);
+  color: #0369a1;
+}
+
+html.light-mode .num-badge.valid {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+html.light-mode .num-badge.invalid {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+html.light-mode .num-result-card {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, .12);
+}
+
+html.light-mode .num-result-val {
+  color: #0f172a;
+}
+
+html.light-mode .num-recent-chip {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, .12);
+  color: #334155;
+}
+
+html.light-mode .num-recent-chip:hover {
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, .38);
+  color: #0369a1;
+}
+
 /* Modo janela externa destacada (Document Picture-in-Picture — sempre no topo) */
 body.notes-pip-body {
   margin: 0;
@@ -914,7 +1211,7 @@ html.light-mode body.notes-pip-body {
 }
 
 .notes-widget.in-pip .notes-tabs {
-  grid-template-columns: 1fr 1fr auto auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto;
 }
 
 .notes-widget.in-pip .notes-textarea {
@@ -1166,6 +1463,233 @@ html.light-mode body.notes-pip-body {
 
 .notes-widget.in-pip.pip-collapsed #notesPipClockExpandBtn {
   display: inline-flex;
+}
+
+/* Faixa de alerta do alarme tocando dentro da janela/barrinha PiP */
+.notes-pip-alarm-bar {
+  display: none;
+  flex-direction: column;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, rgba(120, 53, 15, .96), rgba(69, 26, 3, .98));
+  border-bottom: 1px solid rgba(251, 191, 36, .55);
+  user-select: none;
+  animation: pipAlarmPulse 1.15s ease-in-out infinite;
+}
+
+.notes-pip-alarm-bar.mode-end {
+  background: linear-gradient(180deg, rgba(20, 83, 45, .96), rgba(5, 46, 22, .98));
+  border-bottom-color: rgba(74, 222, 128, .55);
+}
+
+.notes-widget.in-pip .notes-pip-alarm-bar:not(.d-none) {
+  display: flex;
+}
+
+.notes-pip-alarm-bar.d-none {
+  display: none !important;
+}
+
+.notes-pip-alarm-line {
+  height: 3px;
+  background: linear-gradient(90deg, #f59e0b, #fef08a, #f59e0b);
+}
+
+.notes-pip-alarm-bar.mode-end .notes-pip-alarm-line {
+  background: linear-gradient(90deg, #22c55e, #bbf7d0, #22c55e);
+}
+
+.notes-pip-alarm-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+
+.notes-pip-alarm-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+
+.notes-pip-alarm-icon {
+  font-size: 1rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.notes-pip-alarm-title {
+  font-size: .80rem;
+  font-weight: 800;
+  color: #fef3c7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-pip-alarm-bar.mode-end .notes-pip-alarm-title {
+  color: #dcfce7;
+}
+
+.notes-pip-alarm-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.notes-pip-alarm-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(15, 23, 42, .45);
+  color: #f8fafc;
+  font-size: .72rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: background-color .14s ease, border-color .14s ease;
+}
+
+.notes-pip-alarm-btn:hover {
+  background: rgba(255, 255, 255, .18);
+  border-color: rgba(255, 255, 255, .55);
+}
+
+.notes-pip-alarm-btn.ok {
+  background: #22c55e;
+  border-color: #86efac;
+  color: #052e16;
+}
+
+.notes-pip-alarm-btn.ok:hover {
+  background: #4ade80;
+}
+
+/* Quando minimizado em barrinha E alarme tocando, a barrinha vira o proprio alerta */
+.notes-widget.in-pip.pip-collapsed.pip-alarm-ringing .notes-pip-clock-bar,
+.notes-widget.in-pip.pip-collapsed.pip-alarm-ringing .notes-pip-mini-bar {
+  display: none !important;
+}
+
+.notes-widget.in-pip.pip-collapsed.pip-alarm-ringing .notes-pip-alarm-bar {
+  flex: 1;
+  height: 100%;
+  border-bottom: none;
+}
+
+.notes-widget.in-pip.pip-collapsed.pip-alarm-ringing .notes-pip-alarm-content {
+  flex: 1;
+  padding: 6px 10px;
+}
+
+@keyframes pipAlarmPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.16); }
+}
+
+/* Menu de contexto próprio para campos de texto (somente ações úteis do atendente) */
+.kit-ctx-menu {
+  position: fixed;
+  z-index: 2147483000;
+  min-width: 178px;
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid var(--user-color-border, rgba(125, 211, 252, .32));
+  background: rgba(11, 19, 34, .97);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .58);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+.kit-ctx-menu.show {
+  display: flex;
+}
+
+.kit-ctx-item {
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: .80rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  width: 100%;
+  transition: background-color .12s ease, color .12s ease;
+}
+
+.kit-ctx-item:hover:not(:disabled) {
+  background: var(--user-color-soft, rgba(125, 211, 252, .18));
+  color: #ffffff;
+}
+
+.kit-ctx-item:disabled {
+  opacity: .38;
+  cursor: default;
+}
+
+.kit-ctx-item.danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, .18);
+  color: #fecaca;
+}
+
+.kit-ctx-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kit-ctx-key {
+  font-size: .68rem;
+  color: #94a3b8;
+  font-family: Consolas, "Cascadia Code", monospace;
+}
+
+.kit-ctx-sep {
+  height: 1px;
+  margin: 3px 6px;
+  background: rgba(148, 163, 184, .18);
+}
+
+html.light-mode .kit-ctx-menu {
+  background: rgba(255, 255, 255, .98);
+  border-color: rgba(15, 23, 42, .15);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, .18);
+}
+
+html.light-mode .kit-ctx-item {
+  color: #0f172a;
+}
+
+html.light-mode .kit-ctx-item:hover:not(:disabled) {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+html.light-mode .kit-ctx-item.danger:hover:not(:disabled) {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+html.light-mode .kit-ctx-key {
+  color: #64748b;
 }
 
 .notes-pip-wake-dot {

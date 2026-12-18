@@ -22,6 +22,11 @@
     pipClockHint: document.getElementById('notesPipClockHint'),
     pipClockExpandBtn: document.getElementById('notesPipClockExpandBtn'),
     pipCollapseBtn: document.getElementById('notesPipCollapseBtn'),
+    pipAlarmBar: document.getElementById('notesPipAlarmBar'),
+    pipAlarmIcon: document.getElementById('notesPipAlarmIcon'),
+    pipAlarmTitle: document.getElementById('notesPipAlarmTitle'),
+    pipAlarmSnoozeBtn: document.getElementById('notesPipAlarmSnoozeBtn'),
+    pipAlarmOkBtn: document.getElementById('notesPipAlarmOkBtn'),
     pipMiniBar: document.getElementById('notesPipMiniBar'),
     pipMiniExpandArea: document.getElementById('notesPipMiniExpandArea'),
     pipMiniDot: document.getElementById('notesPipMiniDot'),
@@ -32,9 +37,32 @@
 
     tabDraftBtn: document.getElementById('notesTabDraft'),
     tabSavedBtn: document.getElementById('notesTabSaved'),
+    tabToolsBtn: document.getElementById('notesTabTools'),
     tabSavedCount: document.getElementById('notesTabSavedCount'),
     paneDraft: document.getElementById('notesPaneDraft'),
     paneSaved: document.getElementById('notesPaneSaved'),
+    paneTools: document.getElementById('notesPaneTools'),
+
+    varChips: Array.from(document.querySelectorAll('.notes-var-chip')),
+    numInput: document.getElementById('notesNumInput'),
+    numPasteBtn: document.getElementById('notesNumPasteBtn'),
+    numClearBtn: document.getElementById('notesNumClearBtn'),
+    numAutoCopy: document.getElementById('notesNumAutoCopy'),
+    numEmpty: document.getElementById('notesNumEmpty'),
+    numResultWrap: document.getElementById('notesNumResultWrap'),
+    numBadges: document.getElementById('notesNumBadges'),
+    numCleanVal: document.getElementById('notesNumCleanVal'),
+    numCopyCleanBtn: document.getElementById('notesNumCopyCleanBtn'),
+    numFormattedCard: document.getElementById('notesNumFormattedCard'),
+    numFormattedLabel: document.getElementById('notesNumFormattedLabel'),
+    numFormattedVal: document.getElementById('notesNumFormattedVal'),
+    numCopyFormattedBtn: document.getElementById('notesNumCopyFormattedBtn'),
+    numNoDddCard: document.getElementById('notesNumNoDddCard'),
+    numNoDddLabel: document.getElementById('notesNumNoDddLabel'),
+    numNoDddVal: document.getElementById('notesNumNoDddVal'),
+    numCopyNoDddBtn: document.getElementById('notesNumCopyNoDddBtn'),
+    numRecentWrap: document.getElementById('notesNumRecentWrap'),
+    numRecentList: document.getElementById('notesNumRecentList'),
 
     clientTabs: Array.from(document.querySelectorAll('.notes-client-tab')),
     clientLabel: document.getElementById('notesClientLabel'),
@@ -81,6 +109,7 @@
   let pipThemeObserver = null;
   let pipCollapsed = false;
   let pipClockVisible = false;
+  let pipAlarmState = null;
   let pipSavedInnerSize = null;
   let pipResizeGuardUntil = 0;
   const widgetHomeParent = els.widget.parentElement;
@@ -140,7 +169,7 @@
         return {
           open: Boolean(parsed.open),
           minimized: Boolean(parsed.minimized),
-          tab: parsed.tab === 'saved' ? 'saved' : 'draft',
+          tab: ['saved', 'tools'].includes(parsed.tab) ? parsed.tab : 'draft',
           activeClient,
           left: typeof parsed.left === 'number' ? parsed.left : null,
           top: typeof parsed.top === 'number' ? parsed.top : null
@@ -378,11 +407,26 @@
   function syncPipCollapsedUI() {
     const inPip = Boolean(pipWindow && !pipWindow.closed);
     const collapsed = inPip && pipCollapsed;
+    const ringing = Boolean(inPip && pipAlarmState?.active);
     els.widget.classList.toggle('pip-collapsed', collapsed);
+    els.widget.classList.toggle('pip-alarm-ringing', ringing);
+    if (els.pipAlarmBar) {
+      els.pipAlarmBar.classList.toggle('d-none', !ringing);
+      els.pipAlarmBar.classList.toggle('mode-end', Boolean(pipAlarmState?.isEnd));
+      if (ringing) {
+        if (els.pipAlarmIcon) els.pipAlarmIcon.textContent = pipAlarmState.icon || '🔔';
+        if (els.pipAlarmTitle) els.pipAlarmTitle.textContent = pipAlarmState.shortTitle || pipAlarmState.title || 'Hora da Pausa!';
+      }
+    }
     if (els.pipMiniBar) {
-      els.pipMiniBar.classList.toggle('d-none', !(collapsed && !pipClockVisible));
+      els.pipMiniBar.classList.toggle('d-none', !(collapsed && !pipClockVisible && !ringing));
     }
     updatePipMiniBarPreview();
+  }
+
+  function setAlarmBanner(alarmInfo) {
+    pipAlarmState = alarmInfo && alarmInfo.active ? alarmInfo : null;
+    syncPipCollapsedUI();
   }
 
   function setPipCollapsed(collapsed, triggerResize = true) {
@@ -424,15 +468,309 @@
   }
 
   function setTab(tab) {
-    ui.tab = tab === 'saved' ? 'saved' : 'draft';
+    ui.tab = ['saved', 'tools'].includes(tab) ? tab : 'draft';
     const isDraft = ui.tab === 'draft';
+    const isSaved = ui.tab === 'saved';
+    const isTools = ui.tab === 'tools';
     els.tabDraftBtn?.classList.toggle('active', isDraft);
     els.tabDraftBtn?.setAttribute('aria-selected', String(isDraft));
-    els.tabSavedBtn?.classList.toggle('active', !isDraft);
-    els.tabSavedBtn?.setAttribute('aria-selected', String(!isDraft));
+    els.tabSavedBtn?.classList.toggle('active', isSaved);
+    els.tabSavedBtn?.setAttribute('aria-selected', String(isSaved));
+    els.tabToolsBtn?.classList.toggle('active', isTools);
+    els.tabToolsBtn?.setAttribute('aria-selected', String(isTools));
     els.paneDraft?.classList.toggle('d-none', !isDraft);
-    els.paneSaved?.classList.toggle('d-none', isDraft);
+    els.paneSaved?.classList.toggle('d-none', !isSaved);
+    els.paneTools?.classList.toggle('d-none', !isTools);
     persistUI();
+  }
+
+  // --- Variáveis automáticas nos Textos Salvos ({saudacao}, {cliente}, {data}, {hora}) ---
+  const DYNAMIC_VAR_REGEX = /\{(sauda[cç][aã]o|cliente|data|hora)\}/i;
+
+  function getGreetingForNow() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 12) return 'bom dia';
+    if (h >= 12 && h < 18) return 'boa tarde';
+    return 'boa noite';
+  }
+
+  function getActiveClientNameForVar() {
+    const raw = (getActiveDraft().label || '').trim();
+    if (!raw) return '';
+    // Se escreveu "Maria Silva - UC 12345", pega apenas "Maria Silva"
+    const part = raw.split(/\s+[-|/]\s+/)[0].trim();
+    return part || raw;
+  }
+
+  function resolveDynamicVariables(text) {
+    const raw = String(text || '');
+    if (!DYNAMIC_VAR_REGEX.test(raw)) return raw;
+
+    const now = new Date();
+    const greetingLower = getGreetingForNow();
+    const greetingCap = greetingLower.charAt(0).toUpperCase() + greetingLower.slice(1);
+    const clientName = getActiveClientNameForVar();
+    const dateStr = now.toLocaleDateString('pt-BR');
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    let result = raw.replace(/\{(sauda[cç][aã]o)\}/gi, (match, _grp, offset, full) => {
+      const explicitUpper = match.charAt(1) === match.charAt(1).toUpperCase() && match.charAt(1) !== match.charAt(1).toLowerCase();
+      const before = full.slice(0, offset);
+      const isSentenceStart = offset === 0 || /(?:^|[\n.!?]\s*)$/.test(before);
+      return (explicitUpper || isSentenceStart) ? greetingCap : greetingLower;
+    });
+
+    if (clientName) {
+      result = result.replace(/\{cliente\}/gi, clientName);
+    } else {
+      // Remove {cliente} sem deixar espaços duplos ou vírgulas sobrando
+      result = result
+        .replace(/,\s*\{cliente\}/gi, '')
+        .replace(/\s+\{cliente\}/gi, '')
+        .replace(/\{cliente\}\s*,?/gi, '');
+    }
+
+    result = result
+      .replace(/\{data\}/gi, dateStr)
+      .replace(/\{hora\}/gi, timeStr)
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/ ([,.!?])/g, '$1');
+
+    return result.trim();
+  }
+
+  function insertVarIntoEditor(token) {
+    const area = els.editorBody;
+    if (!area) return;
+    const start = typeof area.selectionStart === 'number' ? area.selectionStart : area.value.length;
+    const end = typeof area.selectionEnd === 'number' ? area.selectionEnd : area.value.length;
+    const before = area.value.slice(0, start);
+    const after = area.value.slice(end);
+    area.value = `${before}${token}${after}`;
+    const cursor = start + token.length;
+    area.focus();
+    try { area.setSelectionRange(cursor, cursor); } catch {}
+  }
+
+  // --- Limpador / Formatador de CPF, CNPJ, UC, CEP e Telefone ---
+  const numRecentHistory = [];
+  let lastNumResult = null;
+
+  function isValidCPF(digits) {
+    if (!/^\d{11}$/.test(digits) || /^(\d)\1{10}$/.test(digits)) return false;
+    let sum = 0;
+    for (let i = 0; i < 9; i += 1) sum += Number(digits[i]) * (10 - i);
+    let check1 = (sum * 10) % 11;
+    if (check1 === 10) check1 = 0;
+    if (check1 !== Number(digits[9])) return false;
+
+    sum = 0;
+    for (let i = 0; i < 10; i += 1) sum += Number(digits[i]) * (11 - i);
+    let check2 = (sum * 10) % 11;
+    if (check2 === 10) check2 = 0;
+    return check2 === Number(digits[10]);
+  }
+
+  function isValidCNPJ(digits) {
+    if (!/^\d{14}$/.test(digits) || /^(\d)\1{13}$/.test(digits)) return false;
+    const calc = (base, weights) => {
+      let sum = 0;
+      for (let i = 0; i < weights.length; i += 1) sum += Number(base[i]) * weights[i];
+      const rem = sum % 11;
+      return rem < 2 ? 0 : 11 - rem;
+    };
+    const d1 = calc(digits, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+    const d2 = calc(digits, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+    return d1 === Number(digits[12]) && d2 === Number(digits[13]);
+  }
+
+  function isLikelyBrazilianDDD(twoDigits) {
+    const ddd = Number(twoDigits);
+    return ddd >= 11 && ddd <= 99 && twoDigits[1] !== '0';
+  }
+
+  function analyzeNumberInput(rawValue) {
+    const raw = String(rawValue || '').trim();
+    const digits = raw.replace(/\D/g, '');
+    if (!digits) return null;
+
+    // Telefone com DDI +55 (12 ou 13 dígitos)
+    if ((digits.length === 13 || digits.length === 12) && digits.startsWith('55') && isLikelyBrazilianDDD(digits.slice(2, 4))) {
+      const local = digits.slice(2);
+      const isCell = local.length === 11;
+      const formatted = isCell
+        ? `(${local.slice(0, 2)}) ${local.slice(2, 7)}-${local.slice(7)}`
+        : `(${local.slice(0, 2)}) ${local.slice(2, 6)}-${local.slice(6)}`;
+      return {
+        kind: isCell ? 'Celular (+55)' : 'Telefone (+55)',
+        clean: local,
+        formatted,
+        formattedLabel: 'Formatado (sem +55)',
+        noDdd: local.slice(2),
+        ddd: local.slice(0, 2),
+        validity: null,
+        digitCount: local.length
+      };
+    }
+
+    if (digits.length === 14) {
+      const valid = isValidCNPJ(digits);
+      return {
+        kind: 'CNPJ',
+        clean: digits,
+        formatted: `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12)}`,
+        formattedLabel: 'CNPJ formatado',
+        noDdd: null,
+        ddd: null,
+        validity: valid ? 'valid' : 'invalid',
+        digitCount: 14
+      };
+    }
+
+    if (digits.length === 11) {
+      const cpfValid = isValidCPF(digits);
+      const looksLikePhone = /[()]/.test(raw) || (!cpfValid && isLikelyBrazilianDDD(digits.slice(0, 2)) && digits[2] === '9');
+      if (looksLikePhone && !cpfValid) {
+        return {
+          kind: 'Celular',
+          clean: digits,
+          formatted: `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`,
+          formattedLabel: 'Celular formatado',
+          noDdd: digits.slice(2),
+          ddd: digits.slice(0, 2),
+          validity: null,
+          digitCount: 11
+        };
+      }
+      return {
+        kind: 'CPF',
+        clean: digits,
+        formatted: `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`,
+        formattedLabel: 'CPF formatado',
+        noDdd: null,
+        ddd: null,
+        validity: cpfValid ? 'valid' : 'invalid',
+        digitCount: 11
+      };
+    }
+
+    if (digits.length === 10 && isLikelyBrazilianDDD(digits.slice(0, 2)) && (/[().\- ]/.test(raw) || /^[2-9]/.test(digits[2]))) {
+      return {
+        kind: 'Telefone',
+        clean: digits,
+        formatted: `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`,
+        formattedLabel: 'Telefone formatado',
+        noDdd: digits.slice(2),
+        ddd: digits.slice(0, 2),
+        validity: null,
+        digitCount: 10
+      };
+    }
+
+    if (digits.length === 8 && /-/.test(raw)) {
+      return {
+        kind: 'CEP',
+        clean: digits,
+        formatted: `${digits.slice(0, 5)}-${digits.slice(5)}`,
+        formattedLabel: 'CEP formatado',
+        noDdd: null,
+        ddd: null,
+        validity: null,
+        digitCount: 8
+      };
+    }
+
+    return {
+      kind: digits.length >= 6 && digits.length <= 10 ? 'UC / Número' : 'Número',
+      clean: digits,
+      formatted: digits.length === 8 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : null,
+      formattedLabel: digits.length === 8 ? 'Como CEP' : 'Formatado',
+      noDdd: null,
+      ddd: null,
+      validity: null,
+      digitCount: digits.length
+    };
+  }
+
+  function pushRecentNumber(entry) {
+    if (!entry || !entry.clean) return;
+    const idx = numRecentHistory.findIndex(item => item.clean === entry.clean);
+    if (idx >= 0) numRecentHistory.splice(idx, 1);
+    numRecentHistory.unshift({ clean: entry.clean, kind: entry.kind });
+    if (numRecentHistory.length > 5) numRecentHistory.length = 5;
+    renderRecentNumbers();
+  }
+
+  function renderRecentNumbers() {
+    if (!els.numRecentWrap || !els.numRecentList) return;
+    els.numRecentWrap.classList.toggle('d-none', numRecentHistory.length === 0);
+    els.numRecentList.replaceChildren();
+    numRecentHistory.forEach(item => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'num-recent-chip';
+      chip.title = `Copiar ${item.clean}`;
+      chip.innerHTML = `<span>${item.clean}</span><span class="num-recent-kind">${item.kind}</span>`;
+      chip.addEventListener('click', () => {
+        copyToClipboard(item.clean, `Copiado: ${item.clean}`);
+      });
+      els.numRecentList.append(chip);
+    });
+  }
+
+  function renderNumberTool(rawValue, autoCopyIfEnabled = false) {
+    const hasRaw = Boolean(String(rawValue || '').trim());
+    els.numClearBtn?.classList.toggle('d-none', !hasRaw);
+
+    const parsed = analyzeNumberInput(rawValue);
+    lastNumResult = parsed;
+
+    if (!parsed) {
+      els.numEmpty?.classList.remove('d-none');
+      els.numResultWrap?.classList.add('d-none');
+      return;
+    }
+
+    els.numEmpty?.classList.add('d-none');
+    els.numResultWrap?.classList.remove('d-none');
+
+    if (els.numBadges) {
+      const badges = [
+        `<span class="num-badge">${parsed.kind} • ${parsed.digitCount} dígitos</span>`
+      ];
+      if (parsed.validity === 'valid') {
+        badges.push('<span class="num-badge valid"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Válido</span>');
+      } else if (parsed.validity === 'invalid') {
+        badges.push('<span class="num-badge invalid"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Dígito inválido</span>');
+      }
+      els.numBadges.innerHTML = badges.join('');
+    }
+
+    if (els.numCleanVal) els.numCleanVal.textContent = parsed.clean;
+    if (els.numFormattedCard) {
+      els.numFormattedCard.classList.toggle('d-none', !parsed.formatted);
+    }
+    if (parsed.formatted) {
+      if (els.numFormattedLabel) els.numFormattedLabel.textContent = parsed.formattedLabel || 'Formatado';
+      if (els.numFormattedVal) els.numFormattedVal.textContent = parsed.formatted;
+    }
+
+    if (els.numNoDddCard) {
+      els.numNoDddCard.classList.toggle('d-none', !parsed.noDdd);
+    }
+    if (parsed.noDdd) {
+      if (els.numNoDddLabel) {
+        els.numNoDddLabel.textContent = parsed.ddd ? `Sem DDD (DDD ${parsed.ddd})` : 'Sem DDD (só número)';
+      }
+      if (els.numNoDddVal) els.numNoDddVal.textContent = parsed.noDdd;
+    }
+
+    if (autoCopyIfEnabled) {
+      pushRecentNumber(parsed);
+      if (els.numAutoCopy?.checked) {
+        copyToClipboard(parsed.clean, `Limpo e copiado: ${parsed.clean}`);
+      }
+    }
   }
 
   function updatePipButtonUI() {
@@ -566,6 +904,7 @@
       els.widget.classList.add('show', 'in-pip');
       els.widget.setAttribute('aria-hidden', 'false');
       win.document.body.append(els.widget);
+      window.__attachInspectionGuard?.(win.document);
 
       pipThemeObserver = new MutationObserver(syncThemeToPip);
       pipThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
@@ -595,6 +934,13 @@
         await window.BuscadorTelaAtiva.attachToExternalPip(win);
       } else {
         setClockBarState(false);
+      }
+
+      const activeAlarm = window.BuscadorPausas?.getActiveAlarm?.();
+      if (activeAlarm) {
+        setAlarmBanner(activeAlarm);
+      } else {
+        syncPipCollapsedUI();
       }
 
       els.toggleBtn.classList.add('active');
@@ -713,6 +1059,13 @@
       const titleSpan = document.createElement('span');
       titleSpan.textContent = item.title;
       title.append(titleSpan);
+      if (DYNAMIC_VAR_REGEX.test(item.text)) {
+        const autoBadge = document.createElement('span');
+        autoBadge.className = 'note-auto-badge';
+        autoBadge.title = 'Preenche variáveis automáticas ({saudacao}, {cliente}, {data}, {hora}) ao copiar';
+        autoBadge.textContent = '⚡ Auto';
+        title.append(autoBadge);
+      }
 
       const actions = document.createElement('div');
       actions.className = 'note-item-actions';
@@ -720,10 +1073,13 @@
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'note-mini-btn';
-      copyBtn.title = 'Copiar texto';
+      copyBtn.title = DYNAMIC_VAR_REGEX.test(item.text)
+        ? 'Copiar com variáveis preenchidas automaticamente'
+        : 'Copiar texto';
       copyBtn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i> Copiar';
       copyBtn.addEventListener('click', async () => {
-        const ok = await copyToClipboard(item.text, `Copiado: ${item.title}`);
+        const resolved = resolveDynamicVariables(item.text);
+        const ok = await copyToClipboard(resolved, `Copiado: ${item.title}`);
         if (ok) {
           copyBtn.classList.add('copy-ok');
           copyBtn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> Copiado';
@@ -895,6 +1251,14 @@
     window.BuscadorTelaAtiva?.toggle?.();
   });
 
+  els.pipAlarmOkBtn?.addEventListener('click', () => {
+    window.BuscadorPausas?.dismissAlarm?.();
+  });
+
+  els.pipAlarmSnoozeBtn?.addEventListener('click', () => {
+    window.BuscadorPausas?.snoozeAlarm?.();
+  });
+
   els.pipBtn?.addEventListener('click', openInPiP);
   els.bringBackBtn?.addEventListener('click', () => {
     if (pipWindow && !pipWindow.closed) restoreFromPiP(true, true);
@@ -923,6 +1287,80 @@
 
   els.tabDraftBtn?.addEventListener('click', () => setTab('draft'));
   els.tabSavedBtn?.addEventListener('click', () => setTab('saved'));
+  els.tabToolsBtn?.addEventListener('click', () => {
+    setTab('tools');
+    setTimeout(() => els.numInput?.focus(), 30);
+  });
+
+  els.varChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      insertVarIntoEditor(chip.dataset.var || '');
+    });
+  });
+
+  els.numInput?.addEventListener('input', () => {
+    renderNumberTool(els.numInput.value, false);
+  });
+
+  els.numInput?.addEventListener('paste', () => {
+    setTimeout(() => renderNumberTool(els.numInput?.value || '', true), 0);
+  });
+
+  els.numPasteBtn?.addEventListener('click', async () => {
+    const activeWin = (pipWindow && !pipWindow.closed) ? pipWindow : window;
+    try {
+      const clipText = await activeWin.navigator.clipboard.readText();
+      if (!clipText || !clipText.trim()) {
+        showToast('Nada copiado na área de transferência.');
+        els.numInput?.focus();
+        return;
+      }
+      if (els.numInput) els.numInput.value = clipText.trim();
+      renderNumberTool(clipText.trim(), true);
+    } catch {
+      showToast('Use Ctrl+V dentro do campo para colar!');
+      els.numInput?.focus();
+    }
+  });
+
+  els.numClearBtn?.addEventListener('click', () => {
+    if (els.numInput) {
+      els.numInput.value = '';
+      els.numInput.focus();
+    }
+    renderNumberTool('', false);
+  });
+
+  function flashCopyMiniBtn(btn) {
+    if (!btn) return;
+    btn.classList.add('copy-ok');
+    btn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i> Copiado';
+    setTimeout(() => {
+      btn.classList.remove('copy-ok');
+      btn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i> Copiar';
+    }, 1400);
+  }
+
+  els.numCopyCleanBtn?.addEventListener('click', async () => {
+    if (!lastNumResult?.clean) return;
+    pushRecentNumber(lastNumResult);
+    const ok = await copyToClipboard(lastNumResult.clean, `Copiado limpo: ${lastNumResult.clean}`);
+    if (ok) flashCopyMiniBtn(els.numCopyCleanBtn);
+  });
+
+  els.numCopyFormattedBtn?.addEventListener('click', async () => {
+    if (!lastNumResult?.formatted) return;
+    pushRecentNumber(lastNumResult);
+    const ok = await copyToClipboard(lastNumResult.formatted, `Copiado: ${lastNumResult.formatted}`);
+    if (ok) flashCopyMiniBtn(els.numCopyFormattedBtn);
+  });
+
+  els.numCopyNoDddBtn?.addEventListener('click', async () => {
+    if (!lastNumResult?.noDdd) return;
+    pushRecentNumber(lastNumResult);
+    const ok = await copyToClipboard(lastNumResult.noDdd, `Copiado sem DDD: ${lastNumResult.noDdd}`);
+    if (ok) flashCopyMiniBtn(els.numCopyNoDddBtn);
+  });
 
   els.clientTabs.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1277,7 +1715,8 @@
   window.BuscadorNotas = {
     getPipWindow: () => (pipWindow && !pipWindow.closed) ? pipWindow : null,
     openInPiP,
-    setClockBarState
+    setClockBarState,
+    setAlarmBanner
   };
 
   // Inicialização

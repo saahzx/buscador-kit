@@ -248,16 +248,63 @@
   letter-spacing: .04em;
 }
 
-.pause-time-input {
-  width: 100%;
+.pause-time-stepper {
+  display: flex;
+  align-items: center;
   min-height: 40px;
-  padding: 6px 10px;
   border-radius: 10px;
   border: 1px solid rgba(148, 163, 184, .24);
   background: rgba(2, 6, 23, .75);
+  overflow: hidden;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.pause-time-stepper:focus-within {
+  border-color: var(--user-color-border-strong, rgba(125, 211, 252, .62));
+  box-shadow: 0 0 0 3px var(--user-color-soft, rgba(56, 189, 248, .16));
+}
+
+.pause-time-stepper.is-invalid {
+  border-color: rgba(251, 113, 133, .85);
+  box-shadow: 0 0 0 3px rgba(251, 113, 133, .20);
+}
+
+.pause-time-step-btn {
+  width: 30px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background-color .14s ease, color .14s ease;
+}
+
+.pause-time-step-btn:hover {
+  background: var(--user-color-soft, rgba(125, 211, 252, .16));
+  color: #ffffff;
+}
+
+.pause-time-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 2px;
+  border: none;
+  background: transparent;
   color: #f8fafc;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: .95rem;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-align: center;
+  outline: none;
+}
   font-weight: 700;
 }
 
