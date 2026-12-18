@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+  <!-- © Samuel da Silva — Todos os direitos reservados. Uso interno restrito; cópia, raspagem e redistribuição proibidas. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai">
+  <meta name="tdm-reservation" content="1">
+  <meta name="copyright" content="© Samuel da Silva — Todos os direitos reservados">
   <meta name="description" content="Kit do Atendente: relógio e alarmes de pausas, bloco de notas para 3 clientes simultâneos, janela externa Picture-in-Picture e modo tela ativa.">
   <meta name="color-scheme" content="dark light">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -18,6 +21,51 @@
         if (meta) meta.setAttribute('content', '#f8fafc');
       }
     } catch {}
+  </script>
+
+  <script id="bloqueio-inspecao">
+    (() => {
+      let lastNoticeAt = 0;
+
+      function notifyBlocked(message) {
+        const now = Date.now();
+        if (now - lastNoticeAt < 900) return;
+        lastNoticeAt = now;
+
+        const toastEl = document.getElementById('appToast');
+        const msgEl = document.getElementById('toastMessage');
+        if (toastEl && msgEl && window.bootstrap?.Toast) {
+          msgEl.textContent = message;
+          window.bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2000 }).show();
+        }
+      }
+
+      // Desativa o clique com botão direito fora de campos editáveis (mantém copiar/colar nas notas)
+      document.addEventListener('contextmenu', event => {
+        const target = event.target;
+        const isEditable = target instanceof Element && Boolean(target.closest('input, textarea, [contenteditable="true"]'));
+        if (isEditable) return;
+        event.preventDefault();
+        notifyBlocked('Clique com botão direito desativado.');
+      }, { capture: true });
+
+      // Bloqueia atalhos comuns de inspeção, código-fonte e salvar página
+      document.addEventListener('keydown', event => {
+        const key = String(event.key || '').toLowerCase();
+        const isF12 = event.key === 'F12' || event.keyCode === 123;
+        const isCtrlU = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && key === 'u';
+        const isCtrlS = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && key === 's';
+        const isDevToolsShortcut =
+          (event.ctrlKey && event.shiftKey && !event.altKey && ['i', 'j', 'c'].includes(key)) ||
+          (event.metaKey && event.altKey && ['i', 'j', 'c'].includes(key));
+
+        if (isF12 || isCtrlU || isCtrlS || isDevToolsShortcut) {
+          event.preventDefault();
+          event.stopPropagation();
+          notifyBlocked('Atalho de inspeção desativado.');
+        }
+      }, { capture: true });
+    })();
   </script>
 
   <link rel="manifest" href="manifest.webmanifest">
