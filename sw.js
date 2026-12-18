@@ -1,5 +1,5 @@
 /* Service Worker do Kit do Atendente — permite instalar como App (PWA) e usar offline. */
-const CACHE_NAME = 'buscador-kit-cache-v3';
+const CACHE_NAME = 'buscador-kit-cache-v4';
 
 const APP_SHELL = [
   './',
@@ -11,6 +11,7 @@ const APP_SHELL = [
   './css/kit.css',
   './css/tema-claro.css',
   './js/kit.js',
+  './js/fundo-interativo.js',
   './js/pausas.js',
   './js/notas.js',
   './js/tela-ativa.js',

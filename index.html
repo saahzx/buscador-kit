@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="css/tema-claro.css">
 </head>
 <body>
+  <canvas id="bgParticlesCanvas" class="bg-particles-canvas" aria-hidden="true"></canvas>
   <main class="app-shell">
     <header class="hero">
       <div class="hero-copy">
@@ -117,6 +118,10 @@
                 <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Padrão
               </button>
             </div>
+
+            <button type="button" id="bgAnimToggleBtn" class="appearance-action-btn bg-anim-toggle-btn active" aria-pressed="true">
+              <i class="bi bi-stars" aria-hidden="true"></i> Fundo animado: Ligado
+            </button>
           </div>
         </div>
       </div>
@@ -470,6 +475,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/kit.js"></script>
+  <script src="js/fundo-interativo.js"></script>
   <script src="js/pausas.js"></script>
   <script src="js/notas.js"></script>
   <script src="js/tela-ativa.js"></script>
